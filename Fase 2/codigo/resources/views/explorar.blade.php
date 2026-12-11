@@ -4,6 +4,28 @@
 
 @section('content')
 <style>
+    /* ===== Estilo y Cuadro ===== */
+    .ubipanel{position:fixed;left:12px;right:12px;bottom:16px;z-index:1200;background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:420px;margin:0 auto;display:none}
+    .ubipanel.on{display:block}
+    .ubipanel h3{margin:0 0 4px;font-size:16px}
+    .ubipanel p{margin:0 0 10px;font-size:13px;color:#6b6862}
+    .ubi-form{display:flex;gap:8px;margin-bottom:8px}
+    .ubi-form input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px}
+    .ubi-form button,.ubi-botones button,.ubi-opcion{font:inherit;cursor:pointer}
+    .ubi-form button{padding:10px 14px;border:0;border-radius:10px;background:#e8590c;color:#fff;font-weight:600}
+    #ubi-res{margin-bottom:8px}
+    .ubi-opcion{display:block;width:100%;text-align:left;padding:10px;margin-bottom:6px;border:1px solid #eee;border-radius:10px;background:#faf8f5;font-size:13px}
+    .ubi-botones{display:flex;gap:8px}
+    .ubipanel h3, .ubipanel .ubi-form input, .ubipanel .ubi-opcion, .ubipanel .ubi-botones button { color: #2b2622; }
+    .ubipanel .ubi-form input { background: #fff; }
+    .ubipanel .ubi-form button { color: #fff; }
+    .ubipanel p { color: #6b6862; }
+    #ubi-res { color: #2b2622 !important; font-size: 13px; }
+    .ubipanel .ubi-botones { display: flex !important; gap: 10px; margin-top: 4px; }
+    .ubipanel .ubi-botones button {flex: 1 !important; padding: 12px 8px !important; border-radius: 12px !important;font-size: 14px !important; font-weight: 700 !important; cursor: pointer;}
+    .ubipanel #ubi-elegir { background: #fff3ec !important; color: #e8590c !important; border: 1.5px solid #e8590c !important; }
+    .ubipanel #ubi-cerrar { background: #f1efec !important; color: #6b6862 !important; border: 1.5px solid #e2dfda !important; }
+    .ubipanel .ubi-opcion { color: #2b2622 !important; background: #faf8f5 !important; padding: 11px !important; border-radius: 10px !important; }
     /* ===== Explorar: pantalla completa y panel deslizable ===== */
     .app.explorar { height: 100vh; height: 100dvh; padding: 0; }
     .app.explorar .sheet {
@@ -36,6 +58,28 @@
     .pin-fm i { position: absolute; inset: 0; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2.5px solid #fff;
                 box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 6px 14px rgba(0,0,0,.55); }
     .pin-fm span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; z-index: 1; padding-bottom: 3px; }
+    
+    /* ===== Panel de ruta dentro de la app ===== */
+    .rutapanel { position: absolute; left: 14px; right: 14px; top: 116px; z-index: 5; display: none;
+                 background: rgba(22,18,52,.96); backdrop-filter: blur(12px); border: 1px solid var(--line);
+                 border-radius: 18px; padding: 12px 14px; box-shadow: 0 10px 28px rgba(0,0,0,.5);
+                 max-height: 55vh; overflow-y: auto; }
+    .rp-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    .rp-head b { flex: 1; min-width: 0; }
+    .rp-head button { border: 0; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; }
+    .rp-modos { display: flex; gap: 6px; margin: 10px 0 8px; }
+    .rp-modos button { flex: 1; border: 1px solid var(--line); background: var(--card2); color: var(--ink); border-radius: 12px;
+                       padding: 8px 2px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .rp-modos button.on { background: #ff7a45; color: #fff; border-color: transparent; }
+    .rp-resumen { font-size: 15px; font-weight: 800; }
+    .rp-nota { font-size: 12px; color: var(--sub); margin-top: 4px; line-height: 1.4; }
+    .rp-pasos { display: none; margin-top: 8px; font-size: 13px; }
+    .rp-pasos.on { display: block; }
+    .rp-pasos ul { margin: 0; padding: 0; }
+    .rp-pasos li { list-style: none; padding: 6px 0; border-top: 1px solid var(--line); }
+    .rp-links { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; font-weight: 700; }
+    .rp-links a, .rp-links button { color: var(--brand3); background: transparent; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: none; }
+    @media (min-width: 900px) { .rutapanel { right: 414px; max-width: 520px; } }
 </style>
 
 <div class="app explorar" id="app">
@@ -68,6 +112,41 @@
 
     <div class="toast" id="aviso" role="status"></div>
 
+    <div class="ubipanel" id="ubipanel">
+    <h3>📍 ¿Dónde estás?</h3>
+    <p id="ubi-texto">No pudimos usar tu ubicación. Escribe tu dirección o elige un punto en el mapa.</p>
+    <form class="ubi-form" id="ubi-form">
+        <input type="text" id="ubi-dir" placeholder="Ej: Ugalde 123" autocomplete="off">
+        <button type="submit">Buscar</button>
+    </form>
+    <div id="ubi-res"></div>
+    <div class="ubi-botones">
+        <button type="button" id="ubi-elegir">Elegir en el mapa</button>
+        <button type="button" id="ubi-cerrar">Ahora no</button>
+    </div>
+</div>
+    
+    {{-- Ruta dentro de la app: se abre al tocar "Cómo llegar" en un local --}}
+    <div class="rutapanel" id="rutapanel">
+        <div class="rp-head">
+            <b id="rp-destino"></b>
+            <button type="button" id="rp-cerrar" aria-label="Cerrar ruta">✕</button>
+        </div>
+        <div class="rp-modos">
+            <button type="button" data-modo="pie">🚶 A pie</button>
+            <button type="button" data-modo="bici">🚲 Bici</button>
+            <button type="button" data-modo="auto">🚗 Auto</button>
+            <button type="button" data-modo="micro">🚌 Micro</button>
+        </div>
+        <div class="rp-resumen" id="rp-resumen"></div>
+        <div class="rp-nota" id="rp-nota"></div>
+        <div class="rp-pasos" id="rp-pasos"></div>
+        <div class="rp-links">
+            <button type="button" id="rp-toggle">Ver pasos ▾</button>
+            <a id="rp-google" target="_blank" rel="noopener">Abrir en Google Maps</a>
+        </div>
+    </div>
+
     {{-- Panel deslizable: arrastra la manija hacia arriba/abajo, o toca para abrir y cerrar --}}
     <div class="sheet" id="sheet">
         <button class="fab" id="btn-ubicar" aria-label="Ir a mi ubicación" title="Mi ubicación">📍</button>
@@ -82,6 +161,7 @@
         </div>
 
         <div class="sheet-body" id="sheet-body">
+            @include('partials.invitar')
             <a class="btn" style="margin:2px 0 8px" href="{{ route('comparar', request()->query()) }}">⭐ Comparar y ver el mejor para ti</a>
             @forelse ($cercanos as $r)
                 <a class="rowi" href="{{ route('ficha', array_merge(['restaurante' => $r->id], array_filter(request()->only(['lat', 'lng'])))) }}">
@@ -122,6 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const centro = @json($centro);
     const pines = @json($pines);
     const ubicacionReal = @json($ubicacionReal);
+    const rutaId = @json($rutaId);
 
     /* ---------- Avisos cortos ---------- */
     const aviso = document.getElementById('aviso');
@@ -163,12 +244,161 @@ document.addEventListener('DOMContentLoaded', function () {
         return url;
     }
 
-    pines.forEach(function (p) {
+        pines.forEach(function (p, i) {
         const foto = p.imagen ? '<img src="' + esc(p.imagen) + '" alt="" style="width:100%;height:70px;object-fit:cover;border-radius:8px;margin-bottom:6px">' : '';
         const promo = p.promo ? '<br>🔥 ' + esc(p.promo) : '';
         const html = foto + '<b>' + esc(p.nombre) + '</b><br>' + esc(p.distancia) + promo
-            + '<br><a href="' + esc(p.url) + '">Ver ficha →</a> · <a href="' + rutaUrl(p) + '" target="_blank" rel="noopener">Cómo llegar →</a>';
+            + '<br><a href="' + esc(p.url) + '">Ver ficha →</a> · <a href="#" class="ir-ruta" data-i="' + i + '">Cómo llegar →</a>';
         L.marker([p.lat, p.lng], { icon: pin(p.color) }).addTo(map).bindPopup(html);
+    });
+
+    /* ---------- Ruta dentro de la app (a pie, bici, auto y micro aproximada) ---------- */
+    const panelRuta = document.getElementById('rutapanel');
+    const rpResumen = document.getElementById('rp-resumen');
+    const rpNota = document.getElementById('rp-nota');
+    const rpPasos = document.getElementById('rp-pasos');
+    const rpToggle = document.getElementById('rp-toggle');
+    const COLORES = { pie: '#2ecc71', bici: '#f1c40f', auto: '#ff6b6b', micro: '#4aa3ff' };
+    const ICONOS = { pie: '🚶', bici: '🚲', auto: '🚗', micro: '🚌' };
+    const SERVICIOS = {
+        pie: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
+        bici: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
+        auto: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
+    };
+    let rutaCapa = null, rutaDestino = null, modoActual = 'pie';
+    const cacheRutas = {};
+
+    function tiempoTexto(seg) {
+        const min = Math.max(1, Math.round(seg / 60));
+        return min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
+    }
+    function distTexto(m) {
+        return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+    }
+    function textoPaso(s) {
+        const m = s.maneuver || {}, tipo = m.type, mod = m.modifier || '';
+        const via = s.name ? ' por ' + s.name : '';
+        const lado = {
+            'left': 'a la izquierda', 'right': 'a la derecha',
+            'slight left': 'levemente a la izquierda', 'slight right': 'levemente a la derecha',
+            'sharp left': 'bruscamente a la izquierda', 'sharp right': 'bruscamente a la derecha'
+        };
+        if (tipo === 'depart') { return 'Sal' + via; }
+        if (tipo === 'arrive') { return 'Llegaste a tu destino'; }
+        if (tipo === 'roundabout' || tipo === 'rotary' || tipo === 'roundabout turn') { return 'En la rotonda, toma la salida ' + (m.exit || '') + via; }
+        if (mod === 'uturn') { return 'Haz un cambio de sentido' + via; }
+        if (lado[mod]) { return (tipo === 'fork' ? 'Toma la bifurcación ' : 'Gira ') + lado[mod] + via; }
+        return 'Sigue recto' + via;
+    }
+
+    // Desde dónde sales: tu ubicación real (o la última que se guardó).
+    function origenRuta() {
+        if (ubicacionReal) { return { lat: centro.lat, lng: centro.lng }; }
+        const g = leerPos();
+        return g ? { lat: g.lat, lng: g.lng } : null;
+    }
+
+    function pedirRuta(modo) {
+        const servicio = modo === 'micro' ? 'auto' : modo;   // la micro usa el recorrido en vehículo como referencia
+        const clave = servicio + '-' + rutaDestino.i;
+        if (cacheRutas[clave]) { return Promise.resolve(cacheRutas[clave]); }
+        const o = rutaDestino.origen, d = rutaDestino;
+        const url = SERVICIOS[servicio] + o.lng + ',' + o.lat + ';' + d.lng + ',' + d.lat
+            + '?overview=full&geometries=geojson&steps=true&alternatives=false';
+        return fetch(url)
+            .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.json(); })
+            .then(function (j) {
+                if (!j.routes || !j.routes.length) { throw new Error('sin ruta'); }
+                const r = j.routes[0];
+                const res = {
+                    dist: r.distance,
+                    dur: r.duration,
+                    coords: r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }),
+                    pasos: (r.legs && r.legs[0]) ? r.legs[0].steps : []
+                };
+                cacheRutas[clave] = res;
+                return res;
+            });
+    }
+
+    function mostrarRuta(modo) {
+        modoActual = modo;
+        panelRuta.querySelectorAll('[data-modo]').forEach(function (b) { b.classList.toggle('on', b.dataset.modo === modo); });
+        rpResumen.textContent = 'Calculando ruta…';
+        rpNota.textContent = '';
+        rpPasos.innerHTML = '';
+        rpPasos.classList.remove('on');
+        rpToggle.textContent = 'Ver pasos ▾';
+        rpToggle.style.display = 'none';
+        if (rutaCapa) { map.removeLayer(rutaCapa); rutaCapa = null; }
+
+        pedirRuta(modo).then(function (r) {
+            if (modoActual !== modo) { return; }   // cambias de modo mientras carga
+            rutaCapa = L.polyline(r.coords, { color: COLORES[modo], weight: 6, opacity: .9, dashArray: modo === 'micro' ? '10 10' : null }).addTo(map);
+            map.fitBounds(rutaCapa.getBounds(), { paddingTopLeft: [40, 230], paddingBottomRight: [40, 120] });
+            const km = distTexto(r.dist);
+
+            if (modo === 'micro') {
+                // Aproximado: ~15 km/h de promedio en micro + ~10 min de espera y caminata al paradero.
+                const seg = (r.dist / 1000) / 15 * 3600 + 10 * 60;
+                rpResumen.textContent = ICONOS.micro + ' ≈ ' + tiempoTexto(seg) + ' · ' + km;
+                rpNota.textContent = 'Tiempo aproximado: incluye unos 10 min de espera y caminata hasta el paradero. Los horarios reales de las micros pueden variar. La línea punteada es solo el recorrido de referencia.';
+                return;
+            }
+
+            rpResumen.textContent = ICONOS[modo] + ' ' + tiempoTexto(r.dur) + ' · ' + km;
+            rpNota.textContent = modo === 'auto' ? 'Tiempo estimado sin tráfico.' : '';
+            if (r.pasos.length) {
+                rpPasos.innerHTML = '<ul>' + r.pasos.map(function (s) {
+                    return '<li>' + esc(textoPaso(s)) + (s.distance ? ' <span class="meta">(' + distTexto(s.distance) + ')</span>' : '') + '</li>';
+                }).join('') + '</ul>';
+                rpToggle.style.display = '';
+            }
+        }).catch(function () {
+            if (modoActual !== modo) { return; }
+            rpResumen.textContent = 'No pudimos calcular la ruta ahora.';
+            rpNota.textContent = 'Revisa tu conexión y vuelve a intentar, o ábrela en Google Maps.';
+        });
+    }
+
+    function abrirRuta(i) {
+        const p = pines[i];
+        const o = origenRuta();
+        if (!o) {
+            mostrarAviso('Necesitamos tu ubicación para trazar la ruta. Toca 📍 y permite el acceso.');
+            pedirUbicacion(true);
+            return;
+        }
+        rutaDestino = { i: i, lat: p.lat, lng: p.lng, origen: o };
+        document.getElementById('rp-destino').textContent = p.nombre;
+        document.getElementById('rp-google').href = rutaUrl(p);
+        panelRuta.style.display = 'block';
+        map.closePopup();
+        setPosicion('peek');
+        mostrarRuta(modoActual);
+    }
+
+    function cerrarRuta() {
+        panelRuta.style.display = 'none';
+        if (rutaCapa) { map.removeLayer(rutaCapa); rutaCapa = null; }
+        rutaDestino = null;
+    }
+
+    panelRuta.querySelectorAll('[data-modo]').forEach(function (b) {
+        b.addEventListener('click', function () { if (rutaDestino) { mostrarRuta(b.dataset.modo); } });
+    });
+    document.getElementById('rp-cerrar').addEventListener('click', cerrarRuta);
+    rpToggle.addEventListener('click', function () {
+        const abierto = rpPasos.classList.toggle('on');
+        rpToggle.textContent = abierto ? 'Ocultar pasos ▴' : 'Ver pasos ▾';
+    });
+
+    // El enlace "Cómo llegar" está dentro del popup del pin: se conecta cada vez que el popup se abre.
+    map.on('popupopen', function (e) {
+        const a = e.popup.getElement().querySelector('.ir-ruta');
+        if (a) {
+            a.addEventListener('click', function (ev) { ev.preventDefault(); abrirRuta(Number(a.dataset.i)); });
+        }
     });
 
     /* ---------- Ubicación real (punto azul) ---------- */
@@ -202,15 +432,79 @@ document.addEventListener('DOMContentLoaded', function () {
         window.location.replace(url.toString());
     }
 
-    function errorUbicacion(err) {
-        if (err && err.code === 1) {
-            mostrarAviso('La ubicación está bloqueada. Toca el candado 🔒 junto a la dirección, permite "Ubicación" y vuelve a tocar 📍. Mientras tanto usamos el centro de Melipilla.');
-        } else if (err && err.code === 2) {
-            mostrarAviso('No pudimos detectar dónde estás (¿GPS apagado?). Usamos el centro de Melipilla.');
-        } else {
-            mostrarAviso('Tardó demasiado en encontrar tu ubicación. Toca 📍 para reintentar.');
-        }
+      /* ---------- Ubicación por dirección ---------- */
+    const GEO_URL = @json(route('geocodificar'));
+    const ubiPanel = document.getElementById('ubipanel');
+    const ubiRes = document.getElementById('ubi-res');
+    const ubiDir = document.getElementById('ubi-dir');
+    let ubiModoMapa = false;
+
+    function usarPos(lat, lng) {
+        ubiModoMapa = false;
+        map.getContainer().style.cursor = '';
+        ubiPanel.classList.remove('on');
+        guardarPos(lat, lng);
+        dibujarPunto(lat, lng, 60);
+        try { sessionStorage.removeItem('fm_recarga'); } catch (e) {}
+        recargarConPos(lat, lng);
     }
+
+    function errorUbicacion(err, esClick) {
+        try {
+            if (!esClick && sessionStorage.getItem('fm_ubi_ahora_no')) { return; }
+        } catch (e) {}
+        let texto = 'No pudimos usar tu ubicación. Escribe tu dirección o elige un punto en el mapa.';
+        if (err && err.code === 1) {
+            texto = 'La ubicación está bloqueada. Escribe tu dirección o elige un punto en el mapa.';
+        } else if (err && err.code === 2) {
+            texto = 'No pudimos detectar dónde estás. Escribe tu dirección o elige un punto en el mapa.';
+        }
+        document.getElementById('ubi-texto').textContent = texto;
+        ubiPanel.classList.add('on');
+    }
+
+    document.getElementById('ubi-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        const q = ubiDir.value.trim();
+        if (q.length < 3) { ubiRes.textContent = 'Escribe al menos 3 letras.'; return; }
+        ubiRes.textContent = 'Buscando…';
+        fetch(GEO_URL + '?q=' + encodeURIComponent(q))
+            .then(function (r) { return r.json(); })
+            .then(function (lista) {
+                ubiRes.innerHTML = '';
+                if (!lista.length) {
+                    ubiRes.textContent = 'No encontramos esa dirección. Prueba con calle y número, o elige en el mapa.';
+                    return;
+                }
+                lista.forEach(function (item) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'ubi-opcion';
+                    b.textContent = '📍 ' + item.nombre;
+                    b.addEventListener('click', function () { usarPos(item.lat, item.lng); });
+                    ubiRes.appendChild(b);
+                });
+            })
+            .catch(function () {
+                ubiRes.textContent = 'No pudimos buscar ahora. Intenta de nuevo o elige en el mapa.';
+            });
+    });
+
+    document.getElementById('ubi-elegir').addEventListener('click', function () {
+        ubiModoMapa = true;
+        ubiPanel.classList.remove('on');
+        map.getContainer().style.cursor = 'crosshair';
+        mostrarAviso('Toca en el mapa el lugar donde estás.');
+    });
+
+    document.getElementById('ubi-cerrar').addEventListener('click', function () {
+        ubiPanel.classList.remove('on');
+        try { sessionStorage.setItem('fm_ubi_ahora_no', '1'); } catch (e) {}
+    });
+
+    map.on('click', function (e) {
+        if (ubiModoMapa) { usarPos(e.latlng.lat, e.latlng.lng); }
+    });
 
     function pedirUbicacion(esClick, intentoPreciso) {
         if (!navigator.geolocation) { mostrarAviso('Este navegador no permite usar la ubicación.'); return; }
@@ -229,7 +523,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }, function (err) {
             if (preciso && err && err.code !== 1) { pedirUbicacion(esClick, false); return; } // reintento sin GPS fino (PC / Wi-Fi)
-            if (esClick || !ubicacionReal) { errorUbicacion(err); }
+            if (esClick || (!ubicacionReal && !leerPos())) { errorUbicacion(err, esClick); }
         }, preciso
             ? { timeout: 8000, enableHighAccuracy: true, maximumAge: 30000 }
             : { timeout: 15000, enableHighAccuracy: false, maximumAge: 300000 });
@@ -353,9 +647,19 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('resize', reajustar);
     window.addEventListener('orientationchange', function () { setTimeout(reajustar, 250); });
 
-    medir();
+        medir();
     aplicar(snaps.peek, false);
     setPosicion('peek');
+
+    // Si vienes de la ficha con "Cómo llegar", abre directo el panel de ruta de ese local
+    if (rutaId) {
+        const idx = pines.findIndex(function (p) { return p.id === rutaId; });
+        if (idx >= 0) {
+            setTimeout(function () { abrirRuta(idx); }, 600);
+        } else {
+            mostrarAviso('No encontramos ese local en el mapa.');
+        }
+    }
 });
 </script>
 @endsection

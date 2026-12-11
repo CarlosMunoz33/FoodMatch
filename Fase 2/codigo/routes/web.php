@@ -15,17 +15,21 @@ use App\Http\Middleware\EsAdmin;
 use App\Http\Middleware\EsLocal;
 use Illuminate\Support\Facades\Route;
 
-// La portada manda al login real de Breeze.
-Route::redirect('/', '/login');
+// La portada abre Explorar: se puede entrar como invitado, sin cuenta
+Route::redirect('/', '/explorar');
 
-// Pantallas de FoodMatch: sesión iniciada Y correo verificado.
+// Pantallas públicas: las puede usar cualquiera, incluso un invitado sin cuenta
+Route::get('/explorar', [ExplorarController::class, 'index'])->name('explorar');
+Route::get('/filtros', [ExplorarController::class, 'filtros'])->name('filtros');
+Route::get('/comparar', [ComparadorController::class, 'index'])->name('comparar');
+Route::get('/ficha/{restaurante?}', [FichaController::class, 'show'])->name('ficha');
+Route::get('/geocodificar', [ExplorarController::class, 'geocodificar'])->middleware('throttle:30,1')->name('geocodificar');
+
+// Pantallas con cuenta: sesión iniciada Y correo verificado
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/explorar', [ExplorarController::class, 'index'])->name('explorar');
-    Route::get('/filtros', [ExplorarController::class, 'filtros'])->name('filtros');
-    Route::get('/comparar', [ComparadorController::class, 'index'])->name('comparar');
-    Route::get('/ficha/{restaurante?}', [FichaController::class, 'show'])->name('ficha');
     Route::get('/favoritos', [FavoritoController::class, 'index'])->name('favoritos');
     Route::post('/favoritos/{restaurante}', [FavoritoController::class, 'toggle'])->name('favoritos.toggle');
+    Route::get('/avisos/contadores', [FavoritoController::class, 'contadores'])->name('avisos.contadores');
     Route::get('/perfil', [PerfilController::class, 'show'])->name('perfil');
     Route::post('/perfil/preferencias', [PerfilController::class, 'guardarPreferencias'])->name('perfil.preferencias');
 
@@ -33,7 +37,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/soporte', [MensajeController::class, 'soporte'])->name('soporte');
     Route::post('/soporte', [MensajeController::class, 'enviar'])->name('soporte.enviar');
 
-    // Cualquier usuario puede pedir ser dueño de un local
+    // Cualquier usuario con cuenta puede pedir ser dueño de un local
     Route::get('/solicitar-local', [MensajeController::class, 'solicitud'])->name('solicitud');
     Route::post('/solicitar-local', [MensajeController::class, 'solicitudEnviar'])->name('solicitud.enviar');
 });
@@ -47,6 +51,8 @@ Route::middleware(['auth', 'verified', EsLocal::class])->prefix('mi-local')->nam
     Route::post('/menu', [MiLocalController::class, 'productoStore'])->name('menu.store');
     Route::post('/menu/{producto}/disponible', [MiLocalController::class, 'productoToggle'])->name('menu.toggle');
     Route::delete('/menu/{producto}', [MiLocalController::class, 'productoDestroy'])->name('menu.destroy');
+    Route::get('/menu/plantilla', [MiLocalController::class, 'plantilla'])->name('menu.plantilla');
+    Route::post('/menu/importar', [MiLocalController::class, 'importar'])->name('menu.importar');
 });
 
 // Panel de administración: sesión iniciada Y rol de admin.
